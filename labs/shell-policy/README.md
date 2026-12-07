@@ -18,7 +18,11 @@ Both copies refuse an explicit path whose real path leaves the temporary directo
 
 The advisory's own suggested fix is to refuse recursive `grep` / `diff` when a directory operand contains an ignored path, or to document the gap. `fixed.py` is a stricter local design, not a copy of the `1.3.4` patch:
 
-- Only `cat` and `grep`, as an argument vector. `shell` is false.
+- Only `cat` and `grep`, as an argument vector. `shell` is false. The reads
+  are in-process, so the result does not depend on where the host puts those
+  programs. The vulnerable copy still walks a directory and prints a match
+  from a file the command did not name. It does not follow a symlink it
+  meets while walking.
 - Refuse recursive and other path-expanding options (`-r`, `-R`, `--recursive`, `--dereference-recursive`, `-d` / `--directories`, and bundled forms such as `-rn`).
 - Resolve every file the command would open (`realpath`), reject `..`, reject anything outside the temporary root, and reject an ignored path. A file passed with `-f` or `--file` counts.
 

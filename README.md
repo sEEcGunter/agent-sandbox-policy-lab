@@ -41,7 +41,7 @@ cat notes.txt         status: ok                      status: ok
 
 ## Install
 
-Requires Python 3.10+ and `grep` and `cat` on `PATH`. The only direct dependency is pytest.
+Requires Python 3.10+. The only direct dependency is pytest. `cat` and `grep` are implemented in this lab, so the host copies of those programs are not used.
 
 ```bash
 python3 -m pip install -e ".[dev]"
@@ -66,7 +66,7 @@ docker run --rm agent-sandbox-policy-lab
 
 ## Limits
 
-- `cat` and `grep` only. There is no shell, so quote-splitting and `sh -c` are out of scope. The advisory already refuses those in readonly mode.
+- `cat` and `grep` only, implemented in-process. The allowlist is the command name. It does not resolve a host binary, so a symlink, a merged `/usr`, or a `cat` that lives outside `/usr/bin` does not change the result. There is no shell, so quote-splitting and `sh -c` are out of scope. The advisory already refuses those in readonly mode.
 - Wildcard arguments are rejected rather than expanded. The published filter expanded them and then applied the ignore list. The bypass shown here does not use a wildcard.
 - `diff -r` is the same class of bug and is not on the allowlist, so it never runs.
 - Explicit paths that resolve outside the temp root are refused on both copies, so this tree cannot demonstrate a `..` or symlink read of the host. The hole it does demonstrate is the recursive read of a file inside the temp root.

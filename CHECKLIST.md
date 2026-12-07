@@ -26,8 +26,13 @@ in GHSA-xhqj-2fcc-8vf7. This list is the operator habit that goes with it.
 ## Check the files that will actually be opened
 
 - Parse an argument vector. Do not pass the command through a shell.
-- Keep a fixed allowlist of programs. Resolve each program to a system path
-  before the call, and do not take a binary from the working directory.
+- Keep a fixed allowlist of command names. Do not decide membership by where
+  a binary happens to sit: `/bin` versus `/usr/bin`, a symlink, a merged
+  `/usr`, or another layout will refuse a real `cat` on one machine and
+  allow it on another. If you exec, resolve that program separately and
+  refuse one taken from the working directory. This lab does not exec.
+  `cat` and `grep` are implemented in-process, and the vulnerable copy
+  still walks a directory the way recursive grep does.
 - Refuse options that expand into more files than the ones named: recursion,
   directory-walk flags, and anything else that means "open whatever is here".
 - For every remaining file operand, including a file read by `-f` / `--file`,

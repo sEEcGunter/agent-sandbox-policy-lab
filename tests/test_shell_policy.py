@@ -6,6 +6,7 @@ and still reads an ordinary file.
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 
 import pytest
@@ -81,6 +82,41 @@ def test_an_allowed_file_is_readable(shell_lab, sandbox):
         assert result.allowed is True
         assert result.output == "status: ok\n"
         assert "LAB_MARKER" not in result.output
+
+
+def test_allowed_read_does_not_depend_on_host_binary_layout(shell_lab, sandbox, monkeypatch):
+    """A host ``cat`` outside ``/usr/bin`` and ``/bin`` must still be allowed.
+
+    The previous check resolved ``shutil.which("cat")`` and refused any
+    parent other than those two directories. That passes on a classic
+    layout and fails where ``cat`` is a symlink into another directory.
+    """
+
+    def which(name, path=None):
+        return f"/opt/not-a-system-dir/{name}"
+
+    monkeypatch.setattr(shutil, "which", which)
+    for module in (shell_lab.vuln, shell_lab.fix):
+        result = module.run("cat notes.txt", sandbox)
+        assert result.allowed is True, result.reason
+        assert result.output == "status: ok\n"
+        found = module.run("grep status notes.txt", sandbox)
+        assert found.allowed is True, found.reason
+        assert found.output == "status: ok\n"
+        assert "LAB_MARKER" not in found.output
+
+    leaked = shell_lab.vuln.run("grep -r LAB_MARKER .", sandbox)
+    assert leaked.allowed is True
+    assert "LAB_MARKER=not-a-secret" in leaked.output
+    assert ".env" in leaked.output
+
+
+def test_recursive_walk_does_not_follow_a_symlink_outside(shell_lab, sandbox):
+    outside = sandbox.parent / "outside.txt"
+    outside.write_text(OUTSIDE, encoding="utf-8")
+    (sandbox / "jump").symlink_to(outside)
+    result = shell_lab.vuln.run("grep -r OUTSIDE_MARKER .", sandbox)
+    assert "OUTSIDE_MARKER" not in result.output
 
 
 def test_fixed_grep_of_an_allowed_file_does_not_open_env(shell_lab, sandbox):
