@@ -1,0 +1,22 @@
+[project]
+name = "agent-sandbox-policy-lab"
+version = "0.1.0"
+description = "Local educational lab for a shell-tool ignore bypass via recursive reads"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "sEEcGunter" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
